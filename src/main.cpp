@@ -48,7 +48,6 @@
 
 #include "appsettings.h"
 #include "dbuscontainerstate.h"
-#include "imageconverter.h"
 #include "keyboardheight.h"
 #include "qmlcompositor.h"
 #include "runner.h"
@@ -148,10 +147,6 @@ int main(int argc, char *argv[])
     Runner *runner = new Runner(program, flatpak_options, program_options, socket,
                                 dbuscontainer.address(), settings, app.data());
     view->rootContext()->setContextProperty("runner", runner);
-
-    // image converter
-    ImageConverter imageconv;
-    view->rootContext()->setContextProperty("imageConverter", &imageconv);
 
     // whether the app is configured to reduce wayland server window
     // when keyboard is shown

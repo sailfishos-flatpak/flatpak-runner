@@ -29,7 +29,7 @@ equals(ARCH, "aarch64") {
 }
 message("Arch was defined as $$ARCH")
 
-QT += quick qml svg
+QT += quick qml
 QT += quick-private
 
 QT += dbus
@@ -39,7 +39,6 @@ QT += compositor
 SOURCES += \
     src/appsettings.cpp \
     src/dbuscontainerstate.cpp \
-    src/imageconverter.cpp \
     src/keyboardheight.cpp \
     src/main.cpp \
     src/qmlcompositor.cpp \
@@ -64,7 +63,6 @@ DISTFILES += \
 HEADERS += \
     src/appsettings.h \
     src/dbuscontainerstate.h \
-    src/imageconverter.h \
     src/keyboardheight.h \
     src/qmlcompositor.h \
     src/runner.h
