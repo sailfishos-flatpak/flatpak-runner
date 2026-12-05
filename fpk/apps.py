@@ -1,5 +1,4 @@
-import glob, os
-from pyotherside import send
+import glob, os, subprocess
 from os.path import expanduser
 
 from .desktop import Desktop
@@ -16,6 +15,17 @@ def get_icon(icon, extension):
             if n > sz:
                 f, sz = i, n
     return f
+
+def make_icon(source, app, target):
+    # Puts the icon into the Sailfish launcher shape (see flatpak-runner-icon).
+    try:
+        subprocess.run(["flatpak-runner-icon", "--app", app, source, target],
+                       check=True, timeout=30,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        return True
+    except (OSError, subprocess.SubprocessError) as e:
+        print("Cannot shape icon of", app, ":", e)
+        return False
 
 def refresh_apps(just_delete = False):
     desktop_prefix = "flatpak-runner-autogen-"
@@ -41,16 +51,14 @@ def refresh_apps(just_delete = False):
             fpk = d.app
             tfile = os.path.join(target_folder, desktop_prefix + fpk + ".desktop")
             if os.path.exists(tfile): continue
-            icon = get_icon(d.icon, 'png')
+            icon = (get_icon(d.icon, 'png') or get_icon(d.icon, 'svg')) if d.icon else None
             if icon is not None:
-                d.set_icon_path(icon)
-            else:
-                icon = get_icon(d.icon, 'svg')
-                if icon:
-                    os.makedirs(gen_icons_folder, exist_ok=True)
-                    n = os.path.join(gen_icons_folder, d.icon + ".png")
-                    send("saveAsPng", icon, n)
+                os.makedirs(gen_icons_folder, exist_ok=True)
+                n = os.path.join(gen_icons_folder, desktop_prefix + fpk + ".png")
+                if make_icon(icon, fpk, n):
                     d.set_icon_path(n)
+                elif icon.endswith('.png'):
+                    d.set_icon_path(icon)
             d.save_processed(tfile)
             apps.append( dict(flatpak = fpk,
                               name = d.name,
