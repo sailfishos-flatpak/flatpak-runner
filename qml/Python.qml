@@ -51,11 +51,4 @@ Python {
     }
 
     onError: console.log("Error in Python: %1".arg(traceback));
-
-    onReceived: {
-        if (!data.length) return;
-        if (data[0] === "saveAsPng" && data.length === 3) {
-            imageConverter.saveAsPng(data[1], data[2]);
-        }
-    }
 }
